@@ -36,7 +36,18 @@
    - 6.2. Bảng phân tích Giá trị biên (Boundary Value Analysis - BVA)
    - 6.3. Ma trận kiểm thử Ngoại lệ nghiệp vụ (Exception Testing Matrix cho `assertThrows`)
    - 6.4. Ma trận dữ liệu kiểm thử biên Form (`@ParameterizedTest` + `@CsvSource`)
-7. [KẾT LUẬN & HƯỚNG DẪN BƯỚC TIẾP THEO (MILESTONE ROADMAP)](#7-kết-luận--hướng-dẫn-bước-tiếp-theo-milestone-roadmap)
+7. [ĐẶC TẢ TỰ ĐỘNG HÓA GIAO DIỆN VỚI SELENIUM PAGE OBJECT MODEL & TESTNG (Y4)](#7-đặc-tả-tự-động-hóa-giao-diện-với-selenium-page-object-model--testng-y4)
+   - 7.1. Cấu trúc phân tách kiến trúc Page Object Model (POM)
+   - 7.2. Chiến lược đồng bộ phần tử bất đồng bộ (Asynchronous Synchronization)
+   - 7.3. Phân nhóm kiểm thử & Data-Driven Testing (Tuần 4)
+8. [ĐẶC TẢ MODULE KIỂM THỬ NỀN TẢNG & TEST FIXTURES (KẾ THỪA LAB 2 - SOF304)](#8-đặc-tả-module-kiểm-thử-nền-tảng--test-fixtures-kế-thừa-lab-2---sof304)
+   - 8.1. Đặc tả Test Fixtures & Vòng đời Annotation (Bài 1 & Bài 3)
+   - 8.2. Đặc tả cơ chế Test Suite (`@RunWith(Suite.class)` - Bài 2)
+   - 8.3. Đặc tả bài toán xét học lực học sinh (`StudentScore` & `AcademicRank` - Bài 4)
+9. [QUY CHUẨN TỰ ĐỘNG HÓA CI/CD PIPELINE TRÊN GITHUB ACTIONS (Y5)](#9-quy-chuẩn-tự-động-hóa-cicd-pipeline-trên-github-actions-y5)
+   - 9.1. Cấu trúc file workflow `.github/workflows/test.yml`
+   - 9.2. Lưu trữ báo cáo Artifacts
+10. [KẾT LUẬN & HƯỚNG DẪN BƯỚC TIẾP THEO (MILESTONE ROADMAP)](#10-kết-luận--hướng-dẫn-bước-tiếp-theo-milestone-roadmap)
 
 ---
 
@@ -638,10 +649,122 @@ void testLoginParameterized(String username, String password, boolean expectedRe
 
 ---
 
-## 7. KẾT LUẬN & HƯỚNG DẪN BƯỚC TIẾP THEO (MILESTONE ROADMAP)
-Tài liệu đặc tả này đã bao quát 100% logic backend, RESTful API và các thành phần giao diện frontend của dự án **Conbovuive Gear**.  
-Theo hướng dẫn của ThS. Trần Quang Bình, sinh viên Nguyễn Hoàng cần tiếp tục triển khai các bước theo lộ trình 6 tuần:
-1. **Tuần 1 (Hoàn thành Y1 & Y2):** Đưa nội dung tài liệu này vào `docs/SPECIFICATIONS.md`, làm ngữ cảnh (RAG Context) cho AI sinh bộ kịch bản kiểm thử `docs/TEST_PLAN.md` và `docs/TEST_CASES.md`.
-2. **Tuần 2 (Hoàn thành Y3):** Viết bộ Unit Test JUnit 5 cho các Controller dựa trên bảng ma trận ngoại lệ (Mục 6.3) và bảng dữ liệu biên (Mục 6.4). Chạy lệnh `mvn test` đảm bảo 100% Pass.
-3. **Tuần 3 & Tuần 4 (Hoàn thành Y4):** Xây dựng các lớp Page Object (`LoginPage.java`, `ProductPage.java`, `CartPage.java`) dựa trên bảng Locator chuẩn tại Mục 5, nâng cấp TestNG Groups (`smoke`), `@DataProvider` và `ITestListener` chụp ảnh lỗi.
-4. **Tuần 5 (Hoàn thành Y5 & Y6):** Đẩy mã nguồn lên GitHub, xác nhận GitHub Actions chạy kiểm thử tự động chế độ Headless báo đèn Xanh (Pass) và lưu trữ đầy đủ minh chứng tương tác AI trong thư mục `docs/ai-logs/` để đạt điểm A tuyệt đối.
+## 7. ĐẶC TẢ TỰ ĐỘNG HÓA GIAO DIỆN VỚI SELENIUM PAGE OBJECT MODEL & TESTNG (Y4)
+> *Phục vụ triển khai cho Tuần 3 (Khung POM cơ bản) và Tuần 4 (Nâng cấp TestNG, Data-Driven & Chụp ảnh lỗi).*
+
+### 7.1. Cấu trúc phân tách kiến trúc Page Object Model (POM)
+Nhằm đảm bảo tính tái sử dụng cao và dễ bảo trì, toàn bộ mã nguồn kiểm thử UI được phân tách độc lập:
+* **Thư mục quản lý Locator & Hành vi trang:** `src/test/java/com/poly/sof309/ui/pages/`
+  * `LoginPage.java`: Quản lý các trường đăng nhập, nút submit và thông báo lỗi.
+  * `ProductPage.java`: Quản lý ô tìm kiếm Header, dropdown sắp xếp, danh sách card sản phẩm và Modal chi tiết.
+  * `CartPage.java`: Quản lý Drawer giỏ hàng, nút tăng giảm số lượng, ô nhập mã giảm giá và nút mở checkout.
+  * `CheckoutPage.java`: Quản lý form điền thông tin khách hàng và thông báo đặt hàng thành công.
+* **Thư mục kịch bản kiểm thử (Test Scripts):** `src/test/java/com/poly/sof309/ui/tests/`
+  * `LoginTest.java`: Kịch bản kiểm thử luồng đăng nhập thành công và báo lỗi.
+  * `ProductFilterTest.java`: Kịch bản tìm kiếm, lọc danh mục và kiểm tra giá hiển thị.
+  * `OrderFlowTest.java`: Kịch bản luồng E2E thêm giỏ hàng, áp mã voucher và đặt hàng.
+
+### 7.2. Chiến lược đồng bộ phần tử bất đồng bộ (Asynchronous Synchronization)
+* **Quy tắc bất biến:** Tuyệt đối **không sử dụng `Thread.sleep()`** làm đơ luồng kiểm thử.
+* **Áp dụng `WebDriverWait` kết hợp `ExpectedConditions`:**
+  * Chờ phần tử hiển thị sẵn sàng: `ExpectedConditions.visibilityOfElementLocated(By locator)`
+  * Chờ phần tử có thể click chuột: `ExpectedConditions.elementToBeClickable(By locator)`
+  * Chờ phần tử biến mất (ví dụ modal đóng): `ExpectedConditions.invisibilityOfElementLocated(By locator)`
+  * Thiết lập thời gian chờ tối đa mặc định: `Duration.ofSeconds(10)`
+
+### 7.3. Phân nhóm kiểm thử & Data-Driven Testing (Tuần 4)
+* **Phân nhóm TestNG Groups:**
+  * `groups = {"smoke"}`: Nhóm kiểm thử chức năng quan trọng (Đăng nhập đúng, xem sản phẩm, tạo đơn).
+  * `groups = {"regression"}`: Toàn bộ kịch bản kiểm thử hồi quy biên Form và ngoại lệ.
+  * Ràng buộc phụ thuộc: `dependsOnMethods = {"testLoginSuccess"}` đảm bảo luồng thực thi tuần tự logic.
+* **Data-Driven Testing với `@DataProvider`:**
+  * Cung cấp danh sách tài khoản kiểm thử lặp:
+    * Dữ liệu hợp lệ: `{"admin", "123"}`, `{"hoangnguyen", "12345678@A"}`
+    * Dữ liệu không hợp lệ: `{"admin", "wrong"}`, `{"khong_co", "123"}`, `{"", ""}`
+* **Tự động chụp ảnh màn hình lỗi (`ITestListener`):**
+  * Triển khai interface `ITestListener` ghi nhận sự kiện `onTestFailure()`.
+  * Sử dụng `TakesScreenshot` chụp màn hình và lưu file PNG vào thư mục `screenshots/<test_name>_<timestamp>.png`.
+
+---
+
+## 8. ĐẶC TẢ MODULE KIỂM THỬ NỀN TẢNG & TEST FIXTURES (KẾ THỪA LAB 2 - SOF304)
+> *Tích hợp tinh hoa từ môn Kiểm thử nâng cao nền tảng (SOF304) vào hệ thống kiểm thử hiện đại.*
+
+### 8.1. Đặc tả Test Fixtures & Vòng đời Annotation (Bài 1 & Bài 3)
+* **Khái niệm Test Fixture:** Trạng thái cố định của môi trường và dữ liệu thử nghiệm trước và sau mỗi ca kiểm thử.
+* **Bảng ánh xạ các annotation kiểm thử vòng đời:**
+  | Annotation JUnit 4 | Annotation JUnit 5 | Thời điểm thực thi | Mục đích sử dụng |
+  | :--- | :--- | :--- | :--- |
+  | `@BeforeClass` | `@BeforeAll` | 1 lần duy nhất trước toàn bộ test trong class | Khởi tạo tài nguyên nặng (kết nối DB, khởi động server) |
+  | `@Before` | `@BeforeEach` | Chạy trước mỗi hàm `@Test` | Khởi tạo đối tượng test mới (`math = new MathFunc()`, `list = new ArrayList<>()`) |
+  | `@After` | `@AfterEach` | Chạy sau mỗi hàm `@Test` | Dọn dẹp bộ nhớ, reset dữ liệu (`list.clear()`, `math = null`) |
+  | `@AfterClass` | `@AfterAll` | 1 lần duy nhất sau khi tất cả test kết thúc | Đóng kết nối DB, giải phóng tài nguyên |
+  | `@Ignore` | `@Disabled` | Bỏ qua không thực thi | Tạm hoãn ca test chưa hoàn thiện hoặc đang bảo trì |
+  | `@Test(timeout=...)`| `@Timeout(...)` | Giới hạn thời gian chạy | Bắt lỗi vòng lặp vô tận (Infinite Loop) hoặc nghẽn mạng |
+  | `@Test(expected=...)`| `assertThrows(...)` | Bắt ngoại lệ mong muốn | Xác nhận hệ thống ném đúng loại lỗi nghiệp vụ |
+
+### 8.2. Đặc tả cơ chế Test Suite (`@RunWith(Suite.class)` - Bài 2)
+* Tập hợp nhiều Test Classes (`SuiteTest1.java`, `SuiteTest2.java`) thành một bộ kịch bản duy nhất thông qua class điều phối `JunitTest.java`.
+* Cho phép thực thi hàng loạt và giám sát tổng số test case thực thi (`result.getRunCount()`), số lỗi phát sinh (`result.getFailureCount()`) và tỷ lệ thành công (`result.wasSuccessful()`).
+
+### 8.3. Đặc tả bài toán xét học lực học sinh (`StudentScore` & `AcademicRank` - Bài 4)
+* **Quy tắc nghiệp vụ Class 1 (`StudentScore`):**
+  * Điểm nhập vào phải là số nguyên nằm trong đoạn: $0 \le score \le 10$.
+  * Mọi giá trị $score < 0$ hoặc $score > 10$ đều không hợp lệ $\rightarrow$ ném ngoại lệ `java.lang.IllegalArgumentException`.
+* **Quy tắc nghiệp vụ Class 2 (`AcademicRank`):**
+  * Thang xếp loại học lực:
+    * **Yếu (`yeu`):** $score < 5.0$
+    * **Trung bình (`TB`):** $5.0 \le score < 6.5$
+    * **Khá (`Khá`):** $6.5 \le score < 8.0$
+    * **Giỏi (`Giỏi`):** $8.0 \le score \le 10.0$
+* **Ma trận phân tích kiểm thử giá trị biên (BVA) cho Học lực:**
+  | Điểm thử nghiệm | Cận biên / Phân vùng | Kỳ vọng kết quả | Ghi chú kỹ thuật |
+  | :---: | :---: | :---: | :--- |
+  | `-1` / `-0.5` | Dưới biên hợp lệ | `IllegalArgumentException` | Ngoại lệ điểm âm |
+  | `0.0` | Biên dưới tuyệt đối | `"yeu"` | Điểm tối thiểu hợp lệ |
+  | `4.9` | Cận trên vùng Yếu | `"yeu"` | Cận biên chuyển sang TB |
+  | `5.0` | Biên dưới vùng TB | `"TB"` | Chạm ngưỡng Trung bình |
+  | `6.4` | Cận trên vùng TB | `"TB"` | Cận biên chuyển sang Khá |
+  | `6.5` | Biên dưới vùng Khá | `"Khá"` | Chạm ngưỡng Khá |
+  | `7.9` | Cận trên vùng Khá | `"Khá"` | Cận biên chuyển sang Giỏi |
+  | `8.0` | Biên dưới vùng Giỏi | `"Giỏi"` | Chạm ngưỡng Giỏi |
+  | `10.0` | Biên trên tuyệt đối | `"Giỏi"` | Điểm tối đa hợp lệ |
+  | `10.1` / `11` | Vượt trên biên hợp lệ | `IllegalArgumentException` | Ngoại lệ vượt khung điểm |
+
+---
+
+## 9. QUY CHUẨN TỰ ĐỘNG HÓA CI/CD PIPELINE TRÊN GITHUB ACTIONS (Y5)
+
+### 9.1. Cấu trúc file workflow `.github/workflows/test.yml`
+* **Kích hoạt tự động (Triggers):**
+  * Mỗi khi có lệnh `git push` hoặc `pull_request` lên nhánh `main` / `master`.
+  * Hỗ trợ kích hoạt thủ công qua giao diện tab Actions (`workflow_dispatch`).
+* **Máy chủ ảo thực thi (Runner):**
+  * Hệ điều hành ảo: `ubuntu-latest`.
+  * Phiên bản JDK: `17` (Distribution `temurin`, bật cache `maven`).
+* **Lệnh chạy kiểm thử:**
+  ```bash
+  mvn clean test
+  ```
+  Tự động kích hoạt toàn bộ Controller Unit Tests và Selenium Headless Tests.
+
+### 9.2. Lưu trữ báo cáo Artifacts
+* Sử dụng action `actions/upload-artifact@v4` để đóng gói và lưu trữ:
+  * Thư mục báo cáo kết quả Surefire: `target/surefire-reports/`
+  * Thư mục ảnh chụp lỗi giao diện (nếu có): `screenshots/`
+
+---
+
+## 10. KẾT LUẬN & HƯỚNG DẪN BƯỚC TIẾP THEO (MILESTONE ROADMAP)
+Tài liệu đặc tả này đã bao quát 100% logic backend, RESTful API, các thành phần giao diện frontend của dự án **Conbovuive Gear**, cũng như toàn bộ các bài tập kiểm thử nền tảng Lab 2 kế thừa từ môn học.  
+
+### 📌 Bảng tiến độ và checklist nghiệm thu 6 tuần:
+| Tuần & Mốc yêu cầu | Hạng mục công việc chính | Sản phẩm nghiệm thu thực tế | Trạng thái hoàn thành |
+| :---: | :--- | :--- | :---: |
+| **Tuần 1**<br>*(Y1 & Y2)* | • Khởi tạo Repo chuẩn theo Template của Thầy.<br>• Tích hợp Web Conbovuive Gear vào `src/main/`.<br>• Soạn thảo đặc tả, sinh Test Plan & Test Cases. | • Repo `SOF309_SD21304_TS02492_NguyenHoang`.<br>• `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`.<br>• Nhật ký `docs/ai-logs/01_test_design_ai.md`. | **100% Hoàn thành** ✅ |
+| **Tuần 2**<br>*(Y3)* | • Viết Unit Test Controller JUnit 5 nâng cao.<br>• Áp dụng `@ParameterizedTest` + `@CsvSource`.<br>• Bắt lỗi nghiệp vụ bằng `assertThrows()`.<br>• Giới hạn thời gian với `@Timeout`. | • `AuthControllerTest`, `ProductControllerTest`.<br>• `VoucherControllerTest`, `OrderControllerTest`.<br>• `SampleControllerTest`.<br>• Nhật ký `docs/ai-logs/02_junit_script_ai.md`. | **100% Hoàn thành** ✅ |
+| **Lab 2 Mở rộng**<br>*(SOF304)* | • Cài đặt JUnit 4 + Vintage Engine vào `pom.xml`.<br>• Bài 1: `MathFunc` & Test Fixture.<br>• Bài 2: Test Suite `@RunWith` & `@Suite`.<br>• Bài 3: Vòng đời Annotations `JunitAnnotationsExample`.<br>• Bài 4: `StudentScore` & `AcademicRank` (Điểm & Học lực). | • `MathFuncTest`, `TestRunnerMathFunc`.<br>• `SuiteTest1`, `SuiteTest2`, `JunitTest`.<br>• `JunitAnnotationsExample`, `TestRunner`.<br>• `StudentScore`, `AcademicRank`, `AcademicRankTest`. | **100% Hoàn thành** ✅ |
+| **Tuần 3**<br>*(Y4 - P1)* | • Khung Selenium Page Object Model (POM).<br>• Page Classes: `LoginPage`, `ProductPage`, `CartPage`.<br>• Xử lý bất đồng bộ bằng `WebDriverWait`. | • Thư mục `src/test/java/.../ui/pages/`.<br>• Test scripts mở Chrome chạy mượt mà local. | *Sẵn sàng triển khai* ⏳ |
+| **Tuần 4**<br>*(Y4 - P2)* | • Nâng cấp TestNG Framework.<br>• Gắn nhãn `groups = "smoke"`, `dependsOnMethods`.<br>• `@DataProvider` nạp danh sách tài khoản test lặp.<br>• `ITestListener` tự động chụp ảnh màn hình lỗi. | • File cấu hình `testng.xml`.<br>• Thư mục ảnh lỗi `screenshots/`.<br>• Nhật ký `docs/ai-logs/03_selenium_pom_ai.md`. | *Sẵn sàng triển khai* ⏳ |
+| **Tuần 5**<br>*(Y5 & Y6)* | • Tự động hóa CI/CD với GitHub Actions.<br>• Chạy Chrome Headless trên Ubuntu VM.<br>• Upload báo cáo kiểm thử lên tab Artifacts. | • Tab Actions trên GitHub báo **Xanh (Pass)**.<br>• File báo cáo `target/surefire-reports/`.<br>• Nhật ký `docs/ai-logs/04_debug_logs_ai.md`. | *Sẵn sàng triển khai* ⏳ |
+| **Tuần 6**<br>*(Y6 & Nộp bài)* | • AI code review, tối ưu hóa selector và refactor code.<br>• Hoàn thiện đủ 6 file nhật ký AI (Điểm A).<br>• Soạn Slide thuyết trình (PowerPoint/PDF). | • Đủ 6 file trong `docs/ai-logs/`.<br>• Slide thuyết trình và file nén `.zip` nộp bài. | *Sẵn sàng bảo vệ* 🎯 |
