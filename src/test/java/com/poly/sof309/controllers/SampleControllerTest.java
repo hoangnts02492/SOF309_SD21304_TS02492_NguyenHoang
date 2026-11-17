@@ -7,8 +7,11 @@ import com.poly.sof309.services.ProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,9 +19,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * =========================================================================
  * [Y3] FILE TEST MẪU BẰNG JUNIT 5 CHO CONTROLLER & SERVICE
  * Tích hợp trực tiếp mã nguồn Controller/Service của Conbovuive Gear.
- * Áp dụng Parameterized Test và Exception Testing chuẩn yêu cầu Tuần 2.
+ * Áp dụng Parameterized Test, Exception Testing và Timeout chuẩn yêu cầu Tuần 2.
  * =========================================================================
  */
+@Timeout(value = 2, unit = TimeUnit.SECONDS)
 public class SampleControllerTest {
 
     private AuthService authService;
