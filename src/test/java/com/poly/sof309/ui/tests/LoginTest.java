@@ -1,54 +1,64 @@
 package com.poly.sof309.ui.tests;
 
+import com.poly.sof309.ui.listeners.TestListener;
 import com.poly.sof309.ui.pages.LoginPage;
-import org.junit.jupiter.api.*;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import java.time.Duration;
+import com.poly.sof309.ui.pages.RegisterPage;
+import org.testng.Assert;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Listeners;
+import org.testng.annotations.Test;
 
 /**
  * =========================================================================
- * [Y4] KỊCH BẢN CHẠY SELENIUM TEST TRÊN TRÌNH DUYỆT THỰC TẾ
- * Hỗ trợ cả chế độ có giao diện (Local) và chế độ Headless (GitHub Actions).
+ * [Y4 - TUẦN 3 & 4] KỊCH BẢN SELENIUM + TESTNG CHO ĐĂNG NHẬP & ĐĂNG KÝ
+ * - Áp dụng Data-Driven Testing với @DataProvider ("loginAccounts").
+ * - Phân nhóm TestNG: groups = {"smoke"} và groups = {"regression"}.
+ * - Tích hợp TestListener tự động chụp ảnh màn hình nếu thất bại.
  * =========================================================================
  */
-public class LoginTest {
-    private WebDriver driver;
-    private LoginPage loginPage;
-    private final String BASE_URL = "http://localhost:8080/login"; // URL web của sinh viên
+@Listeners(TestListener.class)
+public class LoginTest extends BaseUiTest {
 
-    @BeforeEach
-    public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        // Kiểm tra nếu đang chạy trên CI/CD GitHub Actions thì tự bật Headless
-        if (Boolean.parseBoolean(System.getenv("CI"))) {
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-        }
-        
-        driver = new ChromeDriver(options);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        driver.manage().window().maximize();
-        loginPage = new LoginPage(driver);
+    @DataProvider(name = "loginAccounts")
+    public Object[][] getLoginData() {
+        return new Object[][]{
+                {"admin", "123", true},
+                {"hoangnguyen", "12345678@A", true},
+                {"admin", "wrongPass", false},
+                {"khong_ton_tai", "123", false}
+        };
     }
 
-    @AfterEach
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
+    @Test(dataProvider = "loginAccounts", groups = {"smoke"})
+    public void testLoginDataDriven(String username, String password, boolean expectedSuccess) {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(baseUrl);
+        loginPage.login(username, password);
+
+        if (expectedSuccess) {
+            Assert.assertTrue(loginPage.waitForLoginSuccessRedirect(),
+                    "Đăng nhập hợp lệ phải chuyển hướng về trang chủ kèm login_success=1");
+        } else {
+            String errMsg = loginPage.getErrorMessage();
+            Assert.assertTrue(errMsg.contains("không chính xác"),
+                    "Đăng nhập sai phải hiển thị thông báo lỗi hợp lệ, nhận được: " + errMsg);
         }
     }
 
-    @Test
-    @DisplayName("Test giao diện đăng nhập thành công")
-    @Disabled("Bỏ comment @Disabled khi đã khởi động web ở local để chạy thật")
-    public void testLoginSuccessUI() {
-        driver.get(BASE_URL);
-        loginPage.login("admin", "123");
-        Assertions.assertTrue(driver.getCurrentUrl().contains("/home") || driver.getCurrentUrl().contains("/dashboard"),
-                "Sau khi đăng nhập thành công phải chuyển về trang chủ");
+    @Test(groups = {"regression"})
+    public void testRegisterAndLogoutViaModal() {
+        RegisterPage registerPage = new RegisterPage(driver);
+        registerPage.openHome(baseUrl);
+
+        registerPage.openAuthModal();
+        registerPage.switchToRegisterForm();
+        registerPage.register("Nguyễn Hoàng", "hoang.ts02492@poly.edu.vn", "0987654321", "Pass@1234");
+
+        Assert.assertEquals(registerPage.getAccountLabel(), "Nguyễn Hoàng",
+                "Sau khi đăng ký thành công, nhãn tài khoản phải hiển thị tên người dùng");
+
+        registerPage.logout();
+        Assert.assertEquals(registerPage.getAccountLabel(), "Tài khoản",
+                "Sau khi đăng xuất, nhãn tài khoản phải quay về 'Tài khoản'");
     }
 }
-

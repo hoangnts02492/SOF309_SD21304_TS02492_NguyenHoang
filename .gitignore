@@ -1,4 +1,4 @@
-# OS & Temp
+..# OS & Temp
 .DS_Store
 .AppleDouble
 .LSOverride
@@ -16,6 +16,7 @@ Thumbs.db
 # Java / Maven / Gradle
 target/
 test-output/
+screenshots/*.png
 build/
 bin/
 *.class
