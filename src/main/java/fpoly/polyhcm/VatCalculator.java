@@ -5,3 +5,4 @@ public class VatCalculator {
         return amount * 0.1;
     }
 }
+

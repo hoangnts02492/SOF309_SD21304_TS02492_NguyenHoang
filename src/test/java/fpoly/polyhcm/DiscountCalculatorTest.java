@@ -47,3 +47,4 @@ public class DiscountCalculatorTest {
         calculator.calculateDiscount(-100000.0, false);
     }
 }
+

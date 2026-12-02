@@ -12,3 +12,4 @@ public class TestVatCalculator {
         Assert.assertNotEquals(calc.getVatOnAmount(120), expected);
     }
 }
+
