@@ -78,6 +78,22 @@
         </dependency>
 
         <!-- ============================================== -->
+        <!-- TESTNG FRAMEWORK (LAB 4 & Y4-P2)              -->
+        <!-- ============================================== -->
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>7.9.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.support</groupId>
+            <artifactId>testng-engine</artifactId>
+            <version>1.0.4</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ============================================== -->
         <!-- [Y4] SELENIUM WEBDRIVER CHO UI AUTOMATION     -->
         <!-- ============================================== -->
         <dependency>
@@ -114,6 +130,13 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
                 <configuration>
+                    <includes>
+                        <include>**/Test*.java</include>
+                        <include>**/*Test.java</include>
+                        <include>**/*Tests.java</include>
+                        <include>**/*TestCase.java</include>
+                        <include>**/FirstTestNGFile.java</include>
+                    </includes>
                     <excludes>
                         <exclude>**/TestRunner*.java</exclude>
                         <exclude>**/ErrorCollectorExample.java</exclude>

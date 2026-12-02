@@ -40,11 +40,12 @@
    - 7.1. Cấu trúc phân tách kiến trúc Page Object Model (POM)
    - 7.2. Chiến lược đồng bộ phần tử bất đồng bộ (Asynchronous Synchronization)
    - 7.3. Phân nhóm kiểm thử & Data-Driven Testing (Tuần 4)
-8. [ĐẶC TẢ MODULE KIỂM THỬ NỀN TẢNG & TEST FIXTURES (KẾ THỪA LAB 2 & LAB 3 - SOF304)](#8-đặc-tả-module-kiểm-thử-nền-tảng--test-fixtures-kế-thừa-lab-2--lab-3---sof304)
+8. [ĐẶC TẢ MODULE KIỂM THỬ NỀN TẢNG & TESTNG (KẾ THỪA LAB 2, 3 & 4 - SOF304)](#8-đặc-tả-module-kiểm-thử-nền-tảng--testng-kế-thừa-lab-2-3--4---sof304)
    - 8.1. Đặc tả Test Fixtures & Vòng đời Annotation (Lab 2 - Bài 1 & Bài 3)
    - 8.2. Đặc tả cơ chế Test Suite (`@RunWith(Suite.class)` - Lab 2 - Bài 2)
    - 8.3. Đặc tả bài toán xét học lực học sinh (`StudentScore` & `AcademicRank` - Lab 2 - Bài 4)
    - 8.4. Đặc tả Ngoại lệ, ErrorCollector & Parameters (Lab 3 - Bài 1, 2, 3, 4)
+   - 8.5. Đặc tả TestNG Framework & Maven Integration (Lab 4 - Bài 1, 2, 3, 4)
 9. [QUY CHUẨN TỰ ĐỘNG HÓA CI/CD PIPELINE TRÊN GITHUB ACTIONS (Y5)](#9-quy-chuẩn-tự-động-hóa-cicd-pipeline-trên-github-actions-y5)
    - 9.1. Cấu trúc file workflow `.github/workflows/test.yml`
    - 9.2. Lưu trữ báo cáo Artifacts
@@ -688,7 +689,7 @@ Nhằm đảm bảo tính tái sử dụng cao và dễ bảo trì, toàn bộ m
 
 ---
 
-## 8. ĐẶC TẢ MODULE KIỂM THỬ NỀN TẢNG & TEST FIXTURES (KẾ THỪA LAB 2 & LAB 3 - SOF304)
+## 8. ĐẶC TẢ MODULE KIỂM THỬ NỀN TẢNG & TESTNG (KẾ THỪA LAB 2, 3 & 4 - SOF304)
 > *Tích hợp tinh hoa từ môn Kiểm thử nâng cao nền tảng (SOF304) vào hệ thống kiểm thử hiện đại.*
 
 ### 8.1. Đặc tả Test Fixtures & Vòng đời Annotation (Bài 1 & Bài 3)
@@ -747,6 +748,18 @@ Nhằm đảm bảo tính tái sử dụng cao và dễ bảo trì, toàn bộ m
 * **Bài 4 — Kỹ thuật Parameterized Test trong JUnit 4 (`fpoly.NumberUtils` & `fpoly.NumberUtilsTest`):**
   * Sử dụng `@RunWith(Parameterized.class)` và `@Parameters` nạp ma trận 6 bộ dữ liệu (`0, 1, 2, 5, -4, -7`) kiểm thử `isEven(number)` và `square(number)`.
 
+### 8.5. Đặc tả TestNG Framework & Maven Integration (Lab 4 - Bài 1, 2, 3, 4)
+* **Bài 1 — Tích hợp TestNG vào Maven (`pom.xml` & `testng.xml`):**
+  * Cài đặt `org.testng:testng:7.9.0` và `org.junit.support:testng-engine:1.0.4` giúp `mvn test` thực thi đồng thời cả JUnit 5, JUnit 4 và TestNG trên cùng một pipeline.
+  * Khai báo suite điều phối `testng.xml` ở thư mục gốc dự án.
+* **Bài 2 — Lớp TestNG cơ bản (`firsttestngpackage.FirstTestNGFile`):**
+  * Thực thi `@Test public void testCase1()` in thông báo kiểm thử `"in Test Case 1"`.
+* **Bài 3 — TestNG trong Maven (`fpoly.polyhcm.VatCalculator` & `TestVatCalculator`):**
+  * Phương thức `getVatOnAmount(double amount)` trả về thuế VAT $10\%$ (`amount * 0.1`).
+  * Kiểm thử `Assert.assertEquals(calc.getVatOnAmount(100), 10.0)` và `Assert.assertNotEquals(calc.getVatOnAmount(120), 10.0)`.
+* **Bài 4 — TestNG nâng cao (`fpoly.polyhcm.DiscountCalculator` & `DiscountCalculatorTest`):**
+  * Áp dụng `@BeforeMethod`, `@AfterMethod`, `priority`, `@DataProvider(name = "discountData")` và `expectedExceptions = IllegalArgumentException.class` kiểm thử chiết khấu đơn hàng theo ngưỡng $1.000.000₫$ ($5\%$), $5.000.000₫$ ($10\%$) và thành viên VIP ($+5\%$).
+
 ---
 
 ## 9. QUY CHUẨN TỰ ĐỘNG HÓA CI/CD PIPELINE TRÊN GITHUB ACTIONS (Y5)
@@ -781,6 +794,7 @@ Tài liệu đặc tả này đã bao quát 100% logic backend, RESTful API, cá
 | **Tuần 2**<br>*(Y3)* | • Viết Unit Test Controller JUnit 5 nâng cao.<br>• Áp dụng `@ParameterizedTest` + `@CsvSource`.<br>• Bắt lỗi nghiệp vụ bằng `assertThrows()`.<br>• Giới hạn thời gian với `@Timeout`. | • `AuthControllerTest`, `ProductControllerTest`.<br>• `VoucherControllerTest`, `OrderControllerTest`.<br>• `SampleControllerTest`.<br>• Nhật ký `docs/ai-logs/02_junit_script_ai.md`. | **100% Hoàn thành** ✅ |
 | **Lab 2 Mở rộng**<br>*(SOF304)* | • Cài đặt JUnit 4 + Vintage Engine vào `pom.xml`.<br>• Bài 1: `MathFunc` & Test Fixture.<br>• Bài 2: Test Suite `@RunWith` & `@Suite`.<br>• Bài 3: Vòng đời Annotations `JunitAnnotationsExample`.<br>• Bài 4: `StudentScore` & `AcademicRank` (Điểm & Học lực). | • `MathFuncTest`, `TestRunnerMathFunc`.<br>• `SuiteTest1`, `SuiteTest2`, `JunitTest`.<br>• `JunitAnnotationsExample`, `TestRunner`.<br>• `StudentScore`, `AcademicRank`, `AcademicRankTest`. | **100% Hoàn thành** ✅ |
 | **Lab 3 Mở rộng**<br>*(SOF304)* | • Bài 1: Ngoại lệ chia cho 0 (`@Test(expected)`).<br>• Bài 2: `Person` với 3 cách bắt ngoại lệ (`ExpectedException`, `@Test(expected)`, `try-catch`).<br>• Bài 3: `ErrorCollector` `@Rule` lưu vết lỗi.<br>• Bài 4: `@RunWith(Parameterized.class)` & `@Parameters`. | • `fpoly.JUnitMessage`, `fpoly.AirthematicTest`.<br>• `fpoly.Person`, `fpoly.PersonTest`.<br>• `ErrorCollectorExample`, `TestRunnerErrorCollector`.<br>• `fpoly.NumberUtils`, `fpoly.NumberUtilsTest`. | **100% Hoàn thành** ✅ |
+| **Lab 4 Mở rộng**<br>*(SOF304)* | • Bài 1: Tích hợp TestNG & `testng.xml` vào Maven.<br>• Bài 2: `FirstTestNGFile` với `@Test`.<br>• Bài 3: `VatCalculator` & `TestVatCalculator` (VAT 10%).<br>• Bài 4: `DiscountCalculatorTest` (`@DataProvider`, `priority`, `@BeforeMethod`). | • `pom.xml`, `testng.xml`.<br>• `firsttestngpackage.FirstTestNGFile`.<br>• `fpoly.polyhcm.VatCalculator`, `TestVatCalculator`.<br>• `fpoly.polyhcm.DiscountCalculator`, `DiscountCalculatorTest`. | **100% Hoàn thành** ✅ |
 | **Tuần 3**<br>*(Y4 - P1)* | • Khung Selenium Page Object Model (POM).<br>• Page Classes: `LoginPage`, `ProductPage`, `CartPage`.<br>• Xử lý bất đồng bộ bằng `WebDriverWait`. | • Thư mục `src/test/java/.../ui/pages/`.<br>• Test scripts mở Chrome chạy mượt mà local. | *Sẵn sàng triển khai* ⏳ |
 | **Tuần 4**<br>*(Y4 - P2)* | • Nâng cấp TestNG Framework.<br>• Gắn nhãn `groups = "smoke"`, `dependsOnMethods`.<br>• `@DataProvider` nạp danh sách tài khoản test lặp.<br>• `ITestListener` tự động chụp ảnh màn hình lỗi. | • File cấu hình `testng.xml`.<br>• Thư mục ảnh lỗi `screenshots/`.<br>• Nhật ký `docs/ai-logs/03_selenium_pom_ai.md`. | *Sẵn sàng triển khai* ⏳ |
 | **Tuần 5**<br>*(Y5 & Y6)* | • Tự động hóa CI/CD với GitHub Actions.<br>• Chạy Chrome Headless trên Ubuntu VM.<br>• Upload báo cáo kiểm thử lên tab Artifacts. | • Tab Actions trên GitHub báo **Xanh (Pass)**.<br>• File báo cáo `target/surefire-reports/`.<br>• Nhật ký `docs/ai-logs/04_debug_logs_ai.md`. | *Sẵn sàng triển khai* ⏳ |
